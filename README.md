@@ -1,30 +1,27 @@
-# Spring AI MCP Demo
+[![One server, many clients. A course catalog that any AI app can use, built with Spring AI and MCP.](docs/images/banner.png)](#1-the-server-three-things-an-mcp-server-can-offer)
 
-One MCP server, many clients. A course catalog is exposed over the **Model Context Protocol**,
-then used by a Spring AI chat app *and* by off-the-shelf tools like MCP Inspector and Claude Code
-— without changing a line of server code.
+<div align="center">
 
-```
-┌─────────────────────┐                        ┌───────────────────────┐
-│  mcp-client  :8080  │ ── Streamable HTTP ──▶ │  mcp-server  :8081    │
-│  ChatClient + Groq  │                        │  tools · resources ·  │
-│  (gpt-oss-120b)     │                        │  prompts              │
-└─────────────────────┘                        └───────────────────────┘
-          │                                              ▲
-          └── STDIO ──▶ filesystem MCP server            │
-                        (optional profile)      MCP Inspector / Claude Code
-```
+**One MCP server, used by many AI apps.**<br>
+A course catalog that works with a Spring AI chat app, MCP Inspector and Claude Code, without changing the server.
 
-| | Version |
-|---|---|
-| Java | 25 |
-| Spring Boot | 4.1.2 |
-| Spring AI | 2.0.2 |
-| Model | `openai/gpt-oss-120b` on Groq |
+### [Start with the server →](#1-the-server-three-things-an-mcp-server-can-offer)
 
-## Teaching sequence
+[How it works](#how-it-works) · [Test it](#2-prove-it-works--before-writing-any-client-code) · [Build the client](#3-the-client-spring-ai-app-using-the-servers-tools) · [Add another server](#4-plug-in-someone-elses-server)
 
-### 1. The server: three things an MCP server can offer
+</div>
+
+**MCP** (Model Context Protocol) is a standard way to give an AI app tools and data. Write your server once, and any app that speaks MCP can use it.
+
+## How it works
+
+![You ask mcp-client a question over HTTP. It chats with a model on Groq and calls mcp-server over MCP. Other clients such as Claude Code and MCP Inspector use the same server with no changes.](docs/images/architecture.png)
+
+You need Java 25. The client also needs a [Groq API key](https://console.groq.com/keys), and MCP Inspector needs Node.js.
+
+**Built with** Java 25 · Spring Boot 4.1.2 · Spring AI 2.0.2 · `openai/gpt-oss-120b` on Groq
+
+## 1. The server: three things an MCP server can offer
 
 | Concept | What it is | In this demo |
 |---|---|---|
@@ -45,7 +42,7 @@ cd mcp-server
 
 The server listens on `http://localhost:8081/mcp` (Streamable HTTP, the default in Spring AI 2.0).
 
-### 2. Prove it works — before writing any client code
+## 2. Prove it works — before writing any client code
 
 **MCP Inspector** (raw protocol view):
 
@@ -64,7 +61,7 @@ claude mcp add --transport http course-catalog http://localhost:8081/mcp
 
 Ask: *"What Spring courses are there? Enroll ada@example.com in the Spring AI one."*
 
-### 3. The client: Spring AI app using the server's tools
+## 3. The client: Spring AI app using the server's tools
 
 - One starter: `spring-ai-starter-mcp-client`, plus a connection in `application.yaml`.
 - Spring AI connects, discovers the tools, and exposes them as a `SyncMcpToolCallbackProvider`.
@@ -91,7 +88,7 @@ curl -X POST localhost:8080/ask -H 'Content-Type: application/json' \
   -d '{"question": "Enroll ada@example.com, grace@example.com and linus@example.com in spring-ai"}'
 ```
 
-### 4. Plug in someone else's server
+## 4. Plug in someone else's server
 
 The same client can use any MCP server. The `filesystem` profile adds the official filesystem
 server over **STDIO** (needs Node.js), pointed at [`mcp-client/notes`](mcp-client/notes):
@@ -115,3 +112,7 @@ cd mcp-server && ./mvnw test
 
 [`CourseToolsIntegrationTest`](mcp-server/src/test/java/com/yourjavaguy/mcpserver/CourseToolsIntegrationTest.java)
 starts the server on a random port and talks to it with a real MCP client.
+
+## Who made this
+
+**Ian Dancan** ([@your_javaguy](https://www.youtube.com/@your_javaguy)), a backend engineer in Nairobi who teaches Java and Spring Boot.
